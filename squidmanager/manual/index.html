@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SquidManager manual</title>
+<meta name="claude:search" content="User manual for SquidManager 1.4.2, the bank editor for the ALM/Busy Circuits Squid Salmple. A labelled map of the window, a searchable reference for banks, samples, cue points, the Loop Tuner and CV, and step-by-step recipes.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:"Plex Sans";src:url(fonts/IBM-Plex-Sans-Regular.ttf);font-display:swap}
+@font-face{font-family:"Plex Cond";src:url(fonts/IBM-Plex-Sans-Condensed-SemiBold.ttf);font-weight:600;font-display:swap}
+@font-face{font-family:"Plex Mono";src:url(fonts/IBM-Plex-Mono-Regular.ttf);font-display:swap}
+:root{color-scheme:dark;--bg:#0b0a0f;--panel:#15131c;--line:#2a2438;--text:#e4e0ec;--dim:#a59eb5;--cyan:#2fb3e3;--row:#111c22;--start:#35a97b;--loop:#c58309;--end:#d9483e;--ink:#100e15;--orange:#fdab27;--coral:#f4694c;--pink:#d488c1;--head:"Plex Cond","IBM Plex Sans Condensed","Arial Narrow",sans-serif;--mono:"Plex Mono",Consolas,monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 "Plex Sans","IBM Plex Sans",system-ui,sans-serif}
+h1,h2,h3,h4{font-family:var(--head);font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+p,ol,ul,dl,figure{margin:0}
+b,strong{font-family:var(--head);font-weight:600}
+img{display:block;max-width:100%;height:auto}
+a{color:var(--cyan)}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.wrap{max-width:1280px;margin:auto;padding-inline:max(3vw,16px)}
+
+/* shared: screenshots, callouts, keys */
+.shot{border:1px solid var(--line);border-radius:6px;background:#0b0a0f;position:relative}
+.shot img{border-radius:5px}
+.scroll{overflow-x:auto}
+.ref .shot,.rec .shot{max-width:min(100%,1112px)}
+.scroll .shot{min-width:760px;margin:12px 14px 12px 0}
+.n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--orange);color:var(--ink);border:2px solid var(--ink);font:600 15px/1 var(--head);flex:none}
+.shot .n{position:absolute;transform:translate(-50%,-50%);text-decoration:none}
+kbd,.v{font-family:var(--mono);font-size:.88em}
+kbd{border:1px solid #4a435e;border-bottom-width:2px;border-radius:4px;padding:1px 6px;background:#1a1723;color:var(--text)}
+.ui{font-family:var(--head);font-weight:600;letter-spacing:.01em}
+
+/* opening */
+.mast{background:#000}
+.mast .wrap{display:grid;grid-template-columns:1fr minmax(180px,320px);align-items:center;gap:24px}
+.mast h1{font-size:clamp(44px,8vw,96px);line-height:.95}
+.mast p{max-width:46ch;margin-top:18px;font-size:19px}
+.mast .ver{color:var(--dim);font-size:16px;margin-top:12px}
+.bar{position:sticky;top:0;z-index:5;background:var(--panel);border-block:1px solid var(--line)}
+.bar .wrap{display:flex;gap:6px 22px;align-items:center;min-height:60px}
+.bar a{font:600 17px var(--head);color:var(--text);text-decoration:none;padding:8px 0}
+.bar a:hover{color:var(--cyan)}
+.find{margin-left:auto;position:relative;flex:0 1 340px;min-width:0}
+.find input{width:100%;font:inherit;font-size:16px;color:var(--text);background:#07060a;border:1px solid #4a435e;border-radius:4px;padding:7px 11px}
+.find input::placeholder{color:var(--dim);opacity:1}
+.hits{position:absolute;right:0;top:calc(100% + 6px);width:min(440px,92vw);max-height:60vh;overflow:auto;background:var(--panel);border:1px solid #4a435e;border-radius:6px;padding:6px}
+.hits a{display:block;padding:8px 10px;border-radius:4px;font:15px/1.4 "Plex Sans",system-ui,sans-serif}
+.hits a b{display:block;font:600 17px var(--head)}
+.hits a span{color:var(--dim)}
+.hits a:hover,.hits a:focus{background:var(--row)}
+.hits p{padding:8px 10px;color:var(--dim)}
+
+/* bold sheets: the map and the recipes */
+.sheet{color:var(--ink);padding-block:clamp(32px,5vw,64px)}
+.sheet a{color:inherit}
+.sheet :focus-visible{outline-color:var(--ink)}
+.sheet h2{font-size:clamp(36px,5.4vw,64px)}
+.sheet .shot{border:3px solid var(--ink)}
+.sheet .lede{font-size:19px;max-width:62ch;margin:10px 0 20px}
+.o{background:var(--orange)}.k{background:var(--pink)}.r{background:var(--coral)}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 30px;margin-top:20px;list-style:none;padding:0}
+.keys li{display:flex;gap:10px;line-height:1.45}
+.keys a{display:block;font:600 21px/1.25 var(--head);text-underline-offset:3px}
+
+/* reference */
+.ref{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px}
+.toc{border-right:1px solid var(--line);font-size:15px}
+.toc nav{position:sticky;top:62px;max-height:calc(100vh - 62px);overflow:auto;padding:30px 14px 30px 0}
+.toc b{display:block;color:var(--cyan);font:600 16px var(--head);margin:18px 0 4px}
+.toc b:first-child{margin-top:0}
+.toc a{display:block;padding:4px 10px;color:var(--dim);text-decoration:none}
+.toc a:hover{color:#fff}
+.toc a.on{background:var(--row);color:#fff;box-shadow:inset 2px 0 var(--cyan)}
+.ref main{padding:44px 0 64px;max-width:900px}
+.ref h2{font-size:44px;margin:72px 0 4px;color:var(--cyan)}
+.ref h2:first-child{margin-top:0}
+.ref article{padding-top:30px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.ref h3{font-size:30px}
+.ref h4{font-size:21px;margin-top:8px}
+.ref article>p,.ref article>ol,.ref article>ul{max-width:68ch}
+.ref ol,.ref ul{padding-left:24px}
+.ref li+li{margin-top:5px}
+.ref dl{border-top:1px solid var(--line);display:grid;grid-template-columns:max-content minmax(0,1fr)}
+.ref dt,.ref dd{margin:0;padding:10px 0;border-bottom:1px solid var(--line)}
+.ref dt{padding-right:26px;font:600 17px/1.6 var(--head);display:flex;gap:10px;align-items:start}
+.ref dt[style]::before{content:"";width:4px;height:17px;margin-top:5px;background:var(--c)}
+.note{background:var(--row);border:1px solid #17607c;border-radius:6px;padding:12px 16px}
+.warn{background:#241013;border:1px solid #8b3029;border-radius:6px;padding:12px 16px}
+.pair{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:24px;align-items:start}
+.pair>div:last-child{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+figcaption{color:var(--dim);font-size:15px;margin-top:6px}
+.fit{width:max-content;max-width:100%}
+
+/* recipes */
+.rec .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+.rec h2+p{font-size:19px;max-width:60ch;margin-top:10px}
+.rec .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;list-style:none;padding:0}
+.rec .steps li{background:var(--bg);color:var(--text);border-radius:10px;padding:18px}
+.rec .steps .n{width:40px;height:40px;font-size:24px;margin-bottom:12px;background:var(--orange)}
+.k .steps .n{background:var(--pink)}.r .steps .n{background:var(--coral)}
+.rec .steps strong{display:block;font:600 22px/1.15 var(--head);margin-bottom:6px}
+.rec .tip{border-top:3px solid var(--ink);padding-top:12px;max-width:78ch}
+.intro{background:#000;padding-block:36px}
+.intro .wrap{display:grid;grid-template-columns:200px 1fr;gap:32px;align-items:center}
+.intro h2{font-size:clamp(40px,6vw,72px)}
+.intro ul{display:flex;flex-wrap:wrap;gap:6px 24px;list-style:none;padding:0;margin-top:14px}
+footer{padding-block:32px 48px;color:var(--dim);font-size:15px}
+footer p+p{margin-top:6px}
+
+@media(max-width:900px){.ref{grid-template-columns:minmax(0,1fr);gap:0}.toc{border:0;border-bottom:1px solid var(--line)}.toc nav{position:static;max-height:none;columns:2;padding:24px 0}.toc div{break-inside:avoid;margin-bottom:14px}.toc b{margin-top:0}.keys,.rec .steps{grid-template-columns:1fr 1fr}}
+@media(max-width:780px){.pair{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){body{font-size:16px}.mast .wrap{grid-template-columns:minmax(0,1fr) 27vw;gap:8px}.mast h1{font-size:min(44px,9.4vw)}.mast p{font-size:17px}.bar .wrap{flex-wrap:wrap;padding-block:6px 10px}.bar a{padding:4px 0}.find{flex:1 0 100%;margin:0}html{scroll-padding-top:112px}.keys,.rec .steps,.pair,.intro .wrap{grid-template-columns:minmax(0,1fr)}.intro img{width:130px}.ref dl{grid-template-columns:minmax(0,1fr)}.ref dt{border:0;padding-bottom:0}.ref dd{padding-top:2px}.ref h2{font-size:38px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{.bar,.toc{display:none}.ref{display:block}.sheet,.ref article{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="mast"><div class="wrap">
+<div><h1>SquidManager manual</h1>
+<p>Build and edit banks for the ALM/Busy Circuits Squid Salmple on your computer, straight from its USB drive.</p>
+<p class="ver">For version 1.4.2 on Windows and macOS</p></div>
+<img src="images/squid.png" width="720" height="720" alt="The SquidManager squid">
+</div></header>
+
+<div class="bar"><div class="wrap">
+<a href="#map">Map</a><a href="#reference">Reference</a><a href="#recipes">Recipes</a>
+<div class="find" role="search"><input id="q" type="search" placeholder="Search the manual" aria-label="Search the manual" autocomplete="off"><div class="hits" id="hits" hidden></div></div>
+</div></div>
+
+<section class="sheet o" id="map"><div class="wrap">
+<h2>The whole window</h2>
+<p class="lede">Work from left to right: open your drive, choose a bank, edit its eight channels, save. Select a number to read more about that area.</p>
+<div class="scroll"><div class="shot"><img src="images/window.png" width="1459" height="751" alt="The SquidManager window with nine numbered areas">
+<a class="n" href="#folders" style="left:10.6%;top:40%" aria-label="1, Folders">1</a>
+<a class="n" href="#bank-list" style="left:22%;top:52%" aria-label="2, Banks">2</a>
+<a class="n" href="#bank-header" style="left:47%;top:7.8%" aria-label="3, Bank name and saving">3</a>
+<a class="n" href="#samples" style="left:62%;top:12.4%" aria-label="4, Channels">4</a>
+<a class="n" href="#samples" style="left:52%;top:17.9%" aria-label="5, Sample">5</a>
+<a class="n" href="#levels" style="left:94%;top:36%" aria-label="6, Channel parameters">6</a>
+<a class="n" href="#cue-points" style="left:88%;top:58%" aria-label="7, Cue points">7</a>
+<a class="n" href="#cv-assign" style="left:62%;top:80.2%" aria-label="8, CV assign">8</a>
+<a class="n" href="#audio-output" style="left:71.8%;top:2.2%" aria-label="9, Audio output">9</a>
+</div></div>
+<ol class="keys">
+<li><span class="n">1</span><div><a href="#folders">Folders</a>Find the drive or folder that holds your banks.</div></li>
+<li><span class="n">2</span><div><a href="#bank-list">Banks</a>All 99 bank slots. A lit dot means the bank exists.</div></li>
+<li><span class="n">3</span><div><a href="#bank-header">Bank name and saving</a>Name the bank, undo your edits, or save them.</div></li>
+<li><span class="n">4</span><div><a href="#samples">Channels</a>One tab for each of the module’s eight channels.</div></li>
+<li><span class="n">5</span><div><a href="#samples">Sample</a>The channel’s sound, its length, and the channel tools.</div></li>
+<li><span class="n">6</span><div><a href="#levels">Channel parameters</a>Level, filter, quality, looping and triggers.</div></li>
+<li><span class="n">7</span><div><a href="#cue-points">Cue points</a>Choose the part that plays, tune loops and make slices.</div></li>
+<li><span class="n">8</span><div><a href="#cv-assign">CV assign</a>Choose what each CV input controls.</div></li>
+<li><span class="n">9</span><div><a href="#audio-output">Output and settings</a>Choose where previews play and how the app looks.</div></li>
+</ol>
+</div></section>
+
+<div class="wrap ref" id="reference">
+<div class="toc"><nav aria-label="Contents" id="toc"></nav></div>
+<main>
+
+<h2>Getting started</h2>
+
+<article id="install"><h3>Install</h3>
+<p>Download the version for your computer from the <a href="https://cpr2323.github.io/squidmanager/index.html">SquidManager page</a>.</p>
+<h4>Windows</h4><p>Unzip the download and run SquidManager. There is nothing to install.</p>
+<h4>macOS</h4><p>You need macOS 11 or later. SquidManager isn’t signed with Apple, so macOS blocks it until you clear the download flag. Open Terminal and run:</p>
+<div class="scroll"><kbd style="white-space:nowrap">xattr -d com.apple.quarantine ~/Downloads/SquidManager.app</kbd></div>
+<p>If the app is somewhere other than Downloads, change the path to match. You can then move it to Applications.</p>
+</article>
+
+<article id="open-drive"><h3>Open your USB drive</h3>
+<ol><li>Copy your Squid Salmple USB drive to a folder on your computer, so you have a backup.</li>
+<li>Plug the drive into your computer and start SquidManager.</li>
+<li>Click <span class="ui">OPEN</span> at the top of the Folders list.</li>
+<li>Choose the folder that <em>contains</em> the bank folders. On a Squid Salmple drive, that is the top level of the drive.</li></ol>
+<p>The Banks list fills in and the first bank opens. SquidManager remembers the folder and opens it again next time.</p>
+<p class="note">If every bank says “empty”, you have probably opened one folder too deep. Click <span class="v">..</span> at the top of the Folders list to go up a level.</p>
+</article>
+
+<article id="saving"><h3>How saving works</h3>
+<p>Edits stay in SquidManager until you click <span class="ui">SAVE BANK</span>. The module only sees what has been saved to the drive.</p>
+<div class="scroll"><div class="shot"><img src="images/bank-header.png" width="1104" height="72" alt="Bank header showing Unsaved Edits, Bank Tools and Save Bank"></div></div>
+<p>When a bank has changed, <span class="ui" style="color:#b9be3c">UNSAVED EDITS</span> appears next to its name and <span class="ui">SAVE BANK</span> lights up. Saving writes the whole bank: its name, all eight channels and any new samples. Samples you replaced go to the Recycle Bin or Trash.</p>
+<div class="pair"><div class="shot fit"><img src="images/dialog-unsaved.png" width="433" height="231" alt="Warning shown before loading another bank with unsaved edits"></div>
+<div><p>If you try to leave a bank without saving, SquidManager asks first. Choose <span class="ui">Cancel</span> to go back and save, or <span class="ui">Continue (lose changes)</span> to throw the edits away.</p></div></div>
+<p class="note">If a bank was made with older module firmware, SquidManager warns you before saving, because saving replaces the older settings format with the current one.</p>
+</article>
+
+<h2>Banks</h2>
+
+<article id="folders"><h3>Folders</h3>
+<p>The Folders list shows what is inside the current folder. The path at the top of the window shows where you are.</p>
+<div class="shot fit"><img src="images/folder-files.png" width="460" height="326" alt="Folders list with sub-folders and sample files in green"></div>
+<dl><dt>OPEN</dt><dd>Go to any folder on your computer.</dd>
+<dt>NEW</dt><dd>Make a folder inside the current one.</dd>
+<dt>ALL</dt><dd>Switch between showing every file and showing only the files the module can use.</dd></dl>
+<p>Click a folder to open it, or <span class="v">..</span> to go up. Right-click a folder to rename or delete it. Only empty folders can be deleted here.</p>
+<p>Files in <span style="color:#4cc394">green</span> are already in a format the module plays: a 16 or 24-bit WAV at 44.1 kHz. Point at one to see its length and format.</p>
+<p class="note">This list is for finding your way around. To load a sample, <a href="#samples">click the sample name or drag a file in</a> from File Explorer or Finder.</p>
+</article>
+
+<article id="bank-list"><h3>Bank list</h3>
+<p>The Squid Salmple has 99 bank slots. Each row shows the slot number, the bank’s name and a dot that is lit when the bank exists. The count at the top shows how many slots are used.</p>
+<ul><li>Click a bank to open it.</li>
+<li>Click an empty slot to start a new bank there. This makes its folder on the drive straight away.</li>
+<li>Click <span class="ui">ALL</span> to switch between all 99 slots and only the banks that exist.</li></ul>
+<p>Drag the dividers between Folders, Banks and the editor to resize them.</p>
+</article>
+
+<article id="bank-copy"><h3>Copy, paste and delete banks</h3>
+<div class="shot fit"><img src="images/bank-menu.png" width="492" height="292" alt="Right-click menu on a bank with Copy, Paste and Delete"></div>
+<p>Right-click a bank and choose <span class="ui">Copy</span>, then right-click another slot and choose <span class="ui">Paste</span>. The copy comes from the drive, so save the bank first if you want your latest edits in it.</p>
+<p class="warn">Deleting a bank, or pasting over one, erases the old bank for good. It doesn’t go to the Recycle Bin or Trash. SquidManager asks you to confirm first.</p>
+</article>
+
+<article id="bank-header"><h3>Bank name and tools</h3>
+<p>Type in the <span class="ui">BANK</span> field to name the bank. Names can be up to 11 characters long.</p>
+<dl><dt>BANK TOOLS › Default</dt><dd>Empties the bank: removes its name and samples, and resets every setting. The drive doesn’t change until you save.</dd>
+<dt>BANK TOOLS › Revert</dt><dd>Goes back to the last saved version of the bank.</dd>
+<dt>SAVE BANK</dt><dd>Writes the bank to the drive. See <a href="#saving">How saving works</a>.</dd></dl>
+</article>
+
+<h2>Channels</h2>
+
+<article id="samples"><h3>Load samples</h3>
+<p>Choose a channel with the tabs <span class="ui">CH 1</span> to <span class="ui">CH 8</span>. A lit dot means the channel has a sample. Then click the sample name to browse for a file, or drag files in:</p>
+<dl><dt>Onto a tab</dt><dd>One file goes to that channel.</dd>
+<dt>Onto the parameters</dt><dd>One file goes to this channel. Several files go to this channel and the ones after it.</dd>
+<dt>Onto the waveform, top half</dt><dd><b>Replace.</b> Swaps the sample. Several files are joined into one sample, with a <a href="#cue-sets">cue set</a> for each.</dd>
+<dt>Onto the waveform, bottom half</dt><dd><b>Append.</b> Adds the files to the end of the sample, with a cue set for each.</dd></dl>
+<p>WAV, AIFF, FLAC and Ogg files all work, and so do any other formats your system can decode. Files the module can’t play directly are converted to mono WAV at 44.1 kHz.</p>
+<p class="note">A sample can be up to 11 seconds long. A longer file is cut to fit. When you join several files, any that don’t fit are left out.</p>
+</article>
+
+<article id="change-values"><h3>Change values</h3>
+<ul><li><b>Type</b> a number and press <kbd>Enter</kbd>.</li>
+<li><b>Scroll</b> the mouse wheel over a value or menu. Scroll faster to move further.</li>
+<li><b>Drag</b> up or down while holding <kbd>Ctrl</kbd>, or <kbd>⌘</kbd> on a Mac.</li>
+<li><b>Point</b> at a control for a short description.</li></ul>
+<div class="pair"><div class="shot fit"><img src="images/menu-value.png" width="475" height="218" alt="Right-click menu on the START field"></div>
+<div><p><b>Right-click</b> any value, menu or switch for more:</p><ul><li><span class="ui">Clone</span> copies the value to another channel, or to all of them.</li><li><span class="ui">Default</span> resets it.</li><li><span class="ui">Revert</span> goes back to the saved value.</li></ul></div></div>
+</article>
+
+<article id="levels"><h3>Level and envelope</h3>
+<div class="scroll"><div class="shot"><img src="images/settings-row.png" width="1104" height="188" alt="Sample row and channel parameters: Level and Env, Filter, Quality, Loop, Trigger and Cue Trigger"></div></div>
+<dl><dt>LEVEL</dt><dd>Volume, 1 to 99. The original volume is 50. New channels start at 30, to leave headroom when channels are mixed.</dd>
+<dt>ATTACK</dt><dd>Fade-in time, 0 to 99.</dd>
+<dt>DECAY</dt><dd>Fade-out, 0 to 99. Higher values fade faster. On a loop, it fades the loop as a whole, over up to 10 seconds.</dd>
+<dt>OUTPUT</dt><dd>Which output pair the channel plays through: 1-2 or 3-4 for channels 1 to 4, and 5-6 or 7-8 for channels 5 to 8.</dd></dl>
+</article>
+
+<article id="filter"><h3>Filter</h3>
+<dl><dt>TYPE</dt><dd>Off, Low Pass, Band Pass, Notch or High Pass.</dd>
+<dt>FREQ</dt><dd>Cutoff frequency, 0 to 99.</dd>
+<dt>RESO</dt><dd>Resonance at the cutoff, 0 to 99.</dd></dl>
+<p>FREQ and RESO, and their CV controls, are available only when a filter type is chosen.</p>
+</article>
+
+<article id="quality"><h3>Quality</h3>
+<dl><dt>SPEED</dt><dd>Playback speed, 1 to 99. Normal speed is 50. Channels 1 to 5 only.</dd>
+<dt>PITCH</dt><dd>Pitch shift, 0 to 4.00. Normal pitch is 1.00. Channels 1 to 5 only.</dd>
+<dt>QUANT</dt><dd>Fits pitch to a scale. The sample’s own pitch is the root note. Channels 6 to 8 only.</dd>
+<dt>BITS</dt><dd>Bit depth, 1 to 16. Lower values sound grittier.</dd>
+<dt>RATE</dt><dd>Playback sample rate: 4, 6, 7, 9, 11, 14, 22 or 44 kHz.</dd></dl>
+<figure><div class="shot fit"><img src="images/quant.png" width="290" height="385" loading="lazy" alt="QUANT menu open on channel 7"></div><figcaption>The scales and chords in the QUANT menu</figcaption></figure>
+</article>
+
+<article id="looping"><h3>Loop and reverse</h3>
+<dl><dt>MODE: None</dt><dd>Plays once.</dd>
+<dt>MODE: Normal</dt><dd>Repeats forwards from LOOP to END.</dd>
+<dt>MODE: ZigZag</dt><dd>Plays forwards then backwards between LOOP and END.</dd>
+<dt>MODE: Gate versions</dt><dd>Normal Gate and ZigZag Gate play only while the trigger is held high. If DECAY is set, the sound fades out when the trigger goes low.</dd>
+<dt>XFADE</dt><dd>Crossfades END into LOOP to smooth the join, 0 to 99.</dd>
+<dt>REVERSE</dt><dd>Plays the sample backwards.</dd></dl>
+<p>LOOP and END are set in <a href="#cue-points">Cue points</a>.</p>
+</article>
+
+<article id="triggers"><h3>Triggers and linked channels</h3>
+<dl><dt>CHOKE</dt><dd>Choose a channel to stop whenever this one plays.</dd>
+<dt>EOS TRIG</dt><dd>What happens when this sample ends. Choose a channel to start it, or On to send a trigger from the module’s trigger output.</dd>
+<dt>STEPS</dt><dd>Shares triggers in turn across this channel and its neighbours, 2 to 8 in all. Useful for overlapping notes.</dd>
+<dt>SOURCE</dt><dd>Uses another channel’s sample. The sample name dims to show it is borrowed. On the module, hold the Chan button and turn the program knob.</dd>
+<dt>RANDOM</dt><dd>Picks a random cue set on each trigger.</dd>
+<dt>STEP</dt><dd>Plays the next cue set on each trigger, then starts again from the first.</dd></dl>
+<p>RANDOM and STEP can’t be on together. Turning one on turns the other off.</p>
+</article>
+
+<article id="channel-tools"><h3>Channel tools</h3>
+<div class="pair"><div class="shot fit"><img src="images/menu-clone.png" width="315" height="215" loading="lazy" alt="Channel Tools menu with the Clone submenu open"></div>
+<div><p>The <span class="ui">CHANNEL TOOLS</span> menu works on the whole channel. Nothing is final until you save the bank.</p></div></div>
+<dl><dt>Clone › Main Settings</dt><dd>Copies the channel’s parameters to another channel, or to all. The sample, cue sets and CV stay as they are.</dd>
+<dt>Clone › Entire Channel</dt><dd>Copies everything, including the sample.</dd>
+<dt>Clone › CV Assign</dt><dd>Copies CV settings between CV inputs or channels.</dd>
+<dt>Swap</dt><dd>Exchanges two channels.</dd>
+<dt>Rename Sample</dt><dd>Changes the sample’s file name.</dd>
+<dt>Cue Sets</dt><dd>Clears the cue sets, or <a href="#cue-sets">chops</a> the sample.</dd>
+<dt>Clear</dt><dd>Removes the sample and empties the channel.</dd>
+<dt>Default</dt><dd>Resets the settings and keeps the sample.</dd>
+<dt>Revert</dt><dd>Goes back to the last saved version of the channel.</dd></dl>
+</article>
+
+<h2>Cue points</h2>
+
+<article id="cue-points"><h3>Start, loop and end</h3>
+<p>Three cue points set which part of a sample plays. The rest of the waveform is dimmed.</p>
+<div class="scroll"><div class="shot"><img src="images/cue-points.png" width="1104" height="280" alt="Cue points, Loop Tuner and waveform with seven numbered areas">
+<span class="n" style="left:7%;top:14.5%">1</span><span class="n" style="left:18.4%;top:14.5%">2</span><span class="n" style="left:29.5%;top:14.5%">3</span><span class="n" style="left:4.5%;top:24.4%">4</span><span class="n" style="left:46%;top:6%">5</span><span class="n" style="left:99.3%;top:35%">6</span><span class="n" style="left:1.7%;top:67.5%">7</span></div></div>
+<dl><dt style="--c:var(--start)"><span class="n">1</span>START</dt><dd>Where playback begins.</dd>
+<dt style="--c:var(--loop)"><span class="n">2</span>LOOP</dt><dd>Where a loop returns to. It always stays between START and END.</dd>
+<dt style="--c:var(--end)"><span class="n">3</span>END</dt><dd>Where playback stops or loops back.</dd>
+<dt><span class="n">4</span>ONCE and LOOP</dt><dd>Preview from START to END once, or repeat from LOOP to END. Click again to stop.</dd>
+<dt><span class="n">5</span>LOOP TUNER</dt><dd>Shows <a href="#loop-tuner">how the loop joins up</a>.</dd>
+<dt><span class="n">6</span>1 to 64</dt><dd>Chooses a <a href="#cue-sets">cue set</a>. Only sets that exist can be selected.</dd>
+<dt><span class="n">7</span>+ and −</dt><dd>Adds a cue set, or deletes the selected one.</dd></dl>
+<p>Type a position, or drag the coloured markers in the waveform. If you drag START or END past LOOP, LOOP moves with it. To land on a quiet spot, right-click a cue field and choose <span class="ui">Zero Crossing</span>.</p>
+<p class="note">Previews play the raw sample. You won’t hear parameters such as LEVEL, SPEED or the filter until you play the bank on the module.</p>
+</article>
+
+<article id="waveform"><h3>Move around the waveform</h3>
+<dl><dt>Zoom in or out</dt><dd>Mouse wheel. The view zooms towards the pointer.</dd>
+<dt>Make it taller</dt><dd><kbd>Ctrl</kbd> and the mouse wheel.</dd>
+<dt>Slide along</dt><dd>Drag the waveform.</dd>
+<dt>Zoom both ways</dt><dd>Drag with the right mouse button: right to zoom in, up to make it taller.</dd>
+<dt>Reset the view</dt><dd>Click the gear and choose <span class="ui">Fit To View</span> or <span class="ui">Reset Vertical Zoom</span>.</dd>
+<dt>Samples or time</dt><dd>Right-click the ruler to switch units.</dd></dl>
+</article>
+
+<article id="cue-sets"><h3>Cue sets and slices</h3>
+<p>A cue set is one group of START, LOOP and END. A channel can hold 64 of them, so one sample can hold a whole kit, or a drum loop cut into hits.</p>
+<div class="scroll"><div class="shot"><img src="images/cue-sets.png" width="1104" height="280" loading="lazy" alt="A drum loop chopped into eight cue sets, with set 3 selected"></div></div>
+<ul><li>Click <span class="ui">+</span> to add a set. It starts as a copy of the last one.</li>
+<li>Click <span class="ui">−</span> to delete the selected set. A channel always keeps at least one.</li>
+<li>Drop several files on the waveform to join them, with one set each.</li></ul>
+<div class="pair"><div class="shot fit"><img src="images/menu-cue-sets.png" width="311" height="215" loading="lazy" alt="Cue Sets menu with Clear Cue Sets and Chop"></div>
+<div><p>To slice a sample evenly, choose <span class="ui">CHANNEL TOOLS › Cue Sets › Chop</span> and a number from 2 to 16. This replaces the channel’s existing cue sets.</p><p>To play through the slices, use RANDOM or STEP in <a href="#triggers">Triggers</a>, or <a href="#cv-assign">assign a CV</a> to CUE SET.</p></div></div>
+</article>
+
+<article id="loop-tuner"><h3>Loop Tuner</h3>
+<p>The Loop Tuner shows the sound just before END joined to the sound just after LOOP. The centre line is the join. When the trace crosses it smoothly, the loop is less likely to click.</p>
+<div class="shot fit"><img src="images/loop-tuner.png" width="707" height="83" loading="lazy" alt="Loop Tuner, with the end of the loop on the left and the loop point on the right"></div>
+<ul><li>Drag the <b>left half</b> to move END.</li>
+<li>Drag the <b>right half</b> to move LOOP.</li>
+<li>Hold <kbd>Shift</kbd> to move ten times faster.</li>
+<li>Right-click either half to jump to the nearest zero crossing on the left or right.</li></ul>
+</article>
+
+<h2>CV</h2>
+
+<article id="cv-assign"><h3>CV assign</h3>
+<p>Choose which parameters each CV input controls. Every channel has its own assignments.</p>
+<div class="scroll"><div class="shot"><img src="images/cv-assign.png" width="1104" height="134" loading="lazy" alt="CV Assign with CV 1 controlling Level and Cue Set"></div></div>
+<ol><li>Choose an input with the <span class="ui">CV 1</span> to <span class="ui">CV 7</span> tabs. A lit dot means the input is in use on this channel.</li>
+<li>Turn on the switch under each parameter you want it to control.</li>
+<li>Set <span class="ui">ATN</span> and <span class="ui">OFS</span>.</li></ol>
+<dl><dt>ATN</dt><dd>How strongly the CV affects the parameter, −99 to 99. Negative values invert it.</dd>
+<dt>OFS</dt><dd>A fixed amount added to the CV, 0 to 99.</dd></dl>
+<h4>Shortened names</h4>
+<dl><dt>STARTQ, LOOPQ, ENDQ</dt><dd>The START, LOOP and END cue points.</dd>
+<dt>FREQ, RES</dt><dd>Filter frequency and resonance. Choose a filter type first.</dd>
+<dt>LPMODE</dt><dd>Loop mode.</dd>
+<dt>ETRIG</dt><dd>EOS TRIG.</dd></dl>
+<p>SPEED and PITCH aren’t available on channels 6 to 8.</p>
+</article>
+
+<h2>The app</h2>
+
+<article id="audio-output"><h3>Audio output</h3>
+<p>Click <span class="ui">OUT</span> at the top of the window to choose where previews play. For more control, open <span class="ui">SETTINGS</span> and choose <span class="ui">AUDIO</span>.</p>
+<div class="shot fit"><img src="images/dialog-audio.png" width="404" height="307" loading="lazy" alt="Audio settings: device type, output, channels, sample rate and buffer size"></div>
+<p>Click <span class="ui">Test</span> to play a short tone. Press <kbd>Esc</kbd> to close.</p>
+</article>
+
+<article id="appearance"><h3>Appearance</h3>
+<p>Open <span class="ui">SETTINGS</span>, choose <span class="ui">APPEARANCE</span>, and drag <span class="ui">BACKGROUND</span> from dark to light. You can stop anywhere in between.</p>
+<div class="shot fit"><img src="images/dialog-appearance.png" width="404" height="307" loading="lazy" alt="Appearance settings with the Background slider"></div>
+<figure><div class="shot"><img src="images/window-light.png" width="1459" height="751" loading="lazy" alt="SquidManager with a light background"></div><figcaption>The lightest setting</figcaption></figure>
+</article>
+
+<h2>Help</h2>
+
+<article id="limits"><h3>Limits at a glance</h3>
+<dl><dt>Banks</dt><dd>99 on a drive</dd><dt>Channels</dt><dd>8 in a bank</dd><dt>Bank name</dt><dd>11 characters</dd><dt>Sample length</dt><dd>About 11 seconds (524,287 samples)</dd><dt>Cue sets</dt><dd>64 on a channel</dd><dt>Chop</dt><dd>2 to 16 slices</dd></dl>
+<h4>What’s on the drive</h4>
+<p>Each bank is a folder named <span class="v">Bank 1</span> to <span class="v">Bank 99</span>. Inside it are <span class="v">info.txt</span>, which holds the name, and folders <span class="v">1</span> to <span class="v">8</span>, one for each channel, each with one WAV file. Channel settings are stored inside the WAV files.</p>
+</article>
+
+<article id="problems"><h3>Fix common problems</h3>
+<h4>Every bank says “empty”</h4><p>Open the folder that contains the bank folders, not a bank itself. See <a href="#open-drive">Open your USB drive</a>.</p>
+<h4>I can’t hear the preview</h4><p>Check the device next to <span class="ui">OUT</span>. If it says “none”, choose one.</p>
+<h4>The preview sounds different from the module</h4><p>Previews ignore the channel’s parameters. Save the bank and play it on the module.</p>
+<h4>A parameter is greyed out</h4><p>FREQ and RESO need a filter type. SPEED and PITCH aren’t available on channels 6 to 8.</p>
+<h4>A file won’t drop</h4><p>SquidManager says “Cannot read file(s)” if a file is damaged, or is a cloud file that hasn’t been downloaded yet. If you drag several files, one bad file stops them all.</p>
+<h4>The app won’t open on a Mac</h4><p>Clear the download flag as described in <a href="#install">Install</a>.</p>
+</article>
+</main></div>
+
+<div id="recipes">
+<div class="intro"><div class="wrap"><img src="images/squid.png" width="720" height="720" loading="lazy" alt=""><div><h2>Recipes</h2><ul>
+<li><a href="#recipe-bank">Build a bank in one drop</a></li><li><a href="#recipe-loop">Smooth a loop</a></li><li><a href="#recipe-chop">Chop a break</a></li><li><a href="#recipe-cv">Pick slices with CV</a></li><li><a href="#recipe-hats">Choke your hats</a></li><li><a href="#recipe-variation">Make a variation</a></li></ul></div></div></div>
+
+<section class="sheet rec o" id="recipe-bank"><div class="wrap"><div><h2>Build a bank in one drop</h2><p>Eight sounds, one drag, one finished bank.</p></div>
+<div class="scroll"><div class="shot"><img src="images/bank-header.png" width="1104" height="72" loading="lazy" alt="Bank header and the eight channel tabs"></div></div>
+<ol class="steps"><li><span class="n">1</span><strong>Pick an empty slot</strong>Click one in the Banks list. No empty slots showing? Click ALL.</li><li><span class="n">2</span><strong>Name it</strong>Type up to 11 characters in the BANK field.</li><li><span class="n">3</span><strong>Drop eight files</strong>On CH 1, drag them all onto the parameters. They fill channels 1 to 8.</li><li><span class="n">4</span><strong>Save</strong>Click SAVE BANK, then eject the drive before you unplug it.</li></ol>
+<p class="tip">Drop them on the parameters, not the waveform. The waveform joins them into one long sample on a single channel.</p></div></section>
+
+<section class="sheet rec k" id="recipe-loop"><div class="wrap"><div><h2>Smooth a loop</h2><p>Line up the join by eye, then check it by ear.</p></div>
+<div class="scroll"><div class="shot"><img src="images/cue-points.png" width="1104" height="280" loading="lazy" alt="Loop and End set on a sustained sound"></div></div>
+<ol class="steps"><li><span class="n">1</span><strong>Turn looping on</strong>Set MODE to Normal, so the module loops too.</li><li><span class="n">2</span><strong>Set a rough loop</strong>Drag the gold and red markers around a steady part. Click LOOP to listen.</li><li><span class="n">3</span><strong>Line up the join</strong>Drag each half of the Loop Tuner until the trace crosses the centre cleanly.</li><li><span class="n">4</span><strong>Save</strong>Click SAVE BANK.</li></ol>
+<p class="tip">Still clicking? Raise XFADE and save again. You’ll hear the crossfade on the module, not in the preview.</p></div></section>
+
+<section class="sheet rec r" id="recipe-chop"><div class="wrap"><div><h2>Chop a break</h2><p>Turn a drum loop into slices that play one after another.</p></div>
+<div class="scroll"><div class="shot"><img src="images/cue-sets.png" width="1104" height="280" loading="lazy" alt="A break chopped into eight slices"></div></div>
+<ol class="steps"><li><span class="n">1</span><strong>Load the loop</strong>Drop a drum loop of up to 11 seconds on a channel.</li><li><span class="n">2</span><strong>Chop it</strong>Choose CHANNEL TOOLS › Cue Sets › Chop › 8.</li><li><span class="n">3</span><strong>Tidy the slices</strong>Click each number, press ONCE, and nudge START and END.</li><li><span class="n">4</span><strong>Play them in turn</strong>Turn on STEP and save. Each trigger plays the next slice.</li></ol>
+<p class="tip">Want surprises? Turn on RANDOM instead.</p></div></section>
+
+<section class="sheet rec o" id="recipe-cv"><div class="wrap"><div><h2>Pick slices with CV</h2><p>Let a sequencer choose which cue set plays.</p></div>
+<div class="scroll"><div class="shot"><img src="images/cv-assign.png" width="1104" height="134" loading="lazy" alt="CV 1 assigned to Cue Set"></div></div>
+<ol class="steps"><li><span class="n">1</span><strong>Make some cue sets</strong>Chop a sample, or drop several files on the waveform.</li><li><span class="n">2</span><strong>Free up the slices</strong>Turn off RANDOM and STEP so the CV is in charge.</li><li><span class="n">3</span><strong>Assign the CV</strong>Under CV 1, turn on CUE SET at the far right.</li><li><span class="n">4</span><strong>Patch it</strong>Save the bank, load it on the module, and send your sequencer to CV 1.</li></ol>
+<p class="tip">Only reaching some of the slices? Adjust ATN to change the range, and OFS to shift it.</p></div></section>
+
+<section class="sheet rec k" id="recipe-hats"><div class="wrap"><div><h2>Choke your hats</h2><p>Make the closed hat cut off the open one, like a real pair.</p></div>
+<div class="scroll"><div class="shot"><img src="images/settings-row.png" width="1104" height="188" loading="lazy" alt="Channel parameters with CHOKE in the Trigger group"></div></div>
+<ol class="steps"><li><span class="n">1</span><strong>Load both hats</strong>Say, closed on CH 3 and open on CH 4.</li><li><span class="n">2</span><strong>Go to the closed hat</strong>Click CH 3.</li><li><span class="n">3</span><strong>Set the choke</strong>Set CHOKE to C4, the open hat’s channel.</li><li><span class="n">4</span><strong>Save</strong>Click SAVE BANK. The closed hat now stops the open one.</li></ol>
+<p class="tip">CHOKE goes on the sound that does the cutting, not the one being cut.</p></div></section>
+
+<section class="sheet rec r" id="recipe-variation"><div class="wrap"><div><h2>Make a variation</h2><p>Try something new without touching the original.</p></div>
+<div class="shot fit"><img src="images/bank-menu.png" width="492" height="292" loading="lazy" alt="Bank right-click menu"></div>
+<ol class="steps"><li><span class="n">1</span><strong>Save first</strong>Copying uses the version on the drive.</li><li><span class="n">2</span><strong>Copy the bank</strong>Right-click it in the Banks list and choose Copy.</li><li><span class="n">3</span><strong>Paste it</strong>Right-click an empty slot and choose Paste.</li><li><span class="n">4</span><strong>Rename and edit</strong>Open the copy, give it a new name, and go wild.</li></ol>
+<p class="tip">Gone too far? BANK TOOLS › Revert takes the bank back to its last save.</p></div></section>
+</div>
+
+<footer><div class="wrap"><p>SquidManager is free, open source software under the MIT License. Get it from the <a href="https://cpr2323.github.io/squidmanager/index.html">SquidManager page</a>.</p>
+<p>Squid Salmple is made by ALM/Busy Circuits. The screenshots show the module’s factory content.</p></div></footer>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+// contents list, built from the reference headings
+const toc = $('#toc');
+let group = null;
+for (const el of document.querySelectorAll('.ref main > h2, .ref main > article')) {
+  if (el.tagName === 'H2') {
+    group = document.createElement('div');
+    const b = document.createElement('b');
+    b.textContent = el.textContent;
+    group.append(b);
+    toc.append(group);
+  } else {
+    const a = document.createElement('a');
+    a.href = '#' + el.id;
+    a.textContent = el.querySelector('h3').textContent;
+    group.append(a);
+  }
+}
+const spy = new IntersectionObserver(es => {
+  for (const e of es) if (e.isIntersecting)
+    for (const a of toc.querySelectorAll('a')) a.classList.toggle('on', a.hash === '#' + e.target.id);
+}, { rootMargin: '-15% 0px -75% 0px' });
+document.querySelectorAll('.ref article').forEach(a => spy.observe(a));
+
+// search
+const clean = s => s.toLowerCase().replace(/[’']/g, "'");
+const index = [...document.querySelectorAll('.ref article, .rec, #map')].map(el => {
+  const title = el.querySelector('h2,h3').textContent;
+  const text = [...el.querySelectorAll('p,li,dt,dd,h4')].filter(x => !x.querySelector('p,li')).map(x => x.textContent.trim().replace(/\s+/g, ' ')).join(' · ');
+  return { id: el.id, title, text, kind: el.classList.contains('rec') ? 'Recipe: ' : '' };
+});
+const q = $('#q'), hits = $('#hits');
+const search = () => {
+  const words = clean(q.value).split(/\s+/).filter(Boolean);
+  hits.replaceChildren();
+  hits.hidden = !words.length;
+  if (!words.length) return;
+  const score = d => words.reduce((n, w) => n + (clean(d.title).includes(w) ? 100 : 0) + Math.min(clean(d.text).split(w).length - 1, 9), 0);
+  const found = index.filter(d => words.every(w => clean(d.title + ' ' + d.text).includes(w))).sort((a, b) => score(b) - score(a)).slice(0, 8);
+  if (!found.length) {
+    const p = document.createElement('p');
+    p.textContent = 'Nothing found. Try a word from the app, such as “choke”.';
+    hits.append(p);
+  }
+  for (const d of found) {
+    const a = document.createElement('a'), b = document.createElement('b'), s = document.createElement('span');
+    const at = Math.max(0, clean(d.text).indexOf(words[0]) - 30);
+    a.href = '#' + d.id;
+    b.textContent = d.kind + d.title;
+    s.textContent = (at ? '…' : '') + d.text.slice(at, at + 100) + '…';
+    a.append(b, s);
+    hits.append(a);
+  }
+};
+q.addEventListener('input', search);
+q.addEventListener('focus', search);
+q.addEventListener('keydown', e => {
+  if (e.key === 'Enter') hits.querySelector('a')?.click();
+  if (e.key === 'Escape') hits.hidden = true;
+});
+hits.addEventListener('click', e => { if (e.target.closest('a')) { hits.hidden = true; q.blur(); } });
+document.addEventListener('click', e => { if (!e.target.closest('.find')) hits.hidden = true; });
+}
+</script>
+</body>
+</html>
